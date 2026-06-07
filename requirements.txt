@@ -5,3 +5,6 @@ google-auth
 pandas
 openpyxl
 schedule
+oauth2client
+joblib
+requests
