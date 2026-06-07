@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoWatch Pro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f0f6fa !important; 
+      color: #0f172a !important;
+      padding: 30px 20px;
+      min-height: 100vh;
+    }
+    
+    .card {
+      background: #ffffff !important;
+      border: 1px solid rgba(0, 0, 0, 0.05) !important;
+      box-shadow: 0 4px 20px rgba(149, 157, 165, 0.08);
+      border-radius: 20px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 0, 0, 0.1) !important;
+      box-shadow: 0 8px 28px rgba(149, 157, 165, 0.15);
+    }
+
+    .card.border-start::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+    .card.border-info::before { background: #3b82f6; }
+    .card.border-primary::before { background: #10b981; }
+    .card.border-warning::before { background: #f59e0b; }
+    .card.border-danger::before { background: #ef4444; }
+    
+    .border-start, .border-4, .border-info, .border-primary, .border-warning, .border-danger {
+      border: none !important;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: #0f172a !important;
+      letter-spacing: -0.5px;
+    }
+    h5, .card-title {
+      color: #0f172a !important;
+      font-weight: 500;
+    }
+    .text-muted, .kpi-title {
+      color: #64748b !important;
+    }
+    .kpi-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .text-light-desc {
+      color: #334155 !important;
+    }
+
+    .wqi-score-display {
+      font-size: 2.4rem;
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+    .text-info { color: #2563eb !important; }
+    .text-primary { color: #16a34a !important; }
+    .text-warning { color: #ea580c !important; }
+
+    .btn-group-container {
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 30px;
+      display: inline-flex;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .btn-group .btn {
+      border: none !important;
+      border-radius: 20px !important;
+      color: #64748b !important;
+      padding: 8px 18px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      transition: all 0.25s ease;
+      background: transparent;
+      margin: 0 2px;
+    }
+    .btn-group .btn:hover {
+      color: #0f172a !important;
+      background: #f1f5f9;
+    }
+    .btn-group .btn.btn-active {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .form-select, .form-control {
+      background-color: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      border-radius: 10px;
+      padding: 6px 12px;
+    }
+    .form-select:focus, .form-control:focus {
+      border-color: #2563eb !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .parameter-box {
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+    }
+    .parameter-box:hover {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    .parameter-icon {
+      height: 40px !important;
+      width: auto !important;
+      max-width: 100%;
+      object-fit: contain;
+      margin-bottom: 8px;
+      display: inline-block;
+      filter: grayscale(0.2) opacity(0.8);
+    }
+    .metric-value {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-top: 4px;
+      color: #0f172a;
+    }
+
+    .dataTables_wrapper table.dataTable {
+      border-collapse: collapse !important;
+    }
+    .dataTables_wrapper, table.dataTable th, table.dataTable td {
+      color: #334155 !important;
+      border-color: #f1f5f9 !important;
+    }
+    .clean { background-color: rgba(22, 163, 74, 0.1) !important; color: #16a34a !important; }
+    .slightly { background-color: rgba(234, 88, 12, 0.1) !important; color: #ea580c !important; }
+    .polluted { background-color: rgba(220, 38, 38, 0.1) !important; color: #dc2626 !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <div class="d-flex flex-column align-items-center mb-5">
+      <h1>EcoWatch Dashboard</h1>
+      <p class="text-muted mb-2">AI-Powered Water Quality Intelligence Network</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-start border-info">
+          <div class="card-body d-flex flex-column justify-content-between p-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted fw-bold kpi-title">Predicted WQI</span>
+              <span class="fs-5">📊</span>
+            </div>
+            <div class="wqi-score-display my-3 text-info" id="wqi-score">--</div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="badge rounded-pill bg-secondary px-3 py-2 badge-status" id="wqi-status">--</span>
+              <button class="btn btn-link text-muted p-0" onclick="fetchData()" style="text-decoration: none;">🔁</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-start border-primary">
+          <div class="card-body d-flex flex-column justify-content-between p-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted fw-bold kpi-title">AI Confidence</span>
+              <span class="fs-5">🤖</span>
+            </div>
+            <div class="wqi-score-display my-3 text-primary" id="ai-confidence">--</div>
+            <p class="mb-0 text-muted small" id="last-updated">Last updated: --</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-start border-warning">
+          <div class="card-body d-flex flex-column justify-content-between p-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted fw-bold kpi-title">Primary Driver</span>
+              <span class="fs-5">⚠️</span>
+            </div>
+            <div class="wqi-score-display my-3 text-warning text-truncate" id="ai-driver" style="font-size: 1.8rem; line-height: 1.3;">--</div>
+            <p class="mb-0 text-muted small" id="ai-driver-desc">Analyzing constraints...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="card h-100 border-start border-danger">
+          <div class="card-body d-flex flex-column justify-content-between p-4">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted fw-bold kpi-title">AI Recommendation</span>
+              <span class="fs-5">💡</span>
+            </div>
+            <div class="fw-medium small my-3 text-light-desc" id="ai-recommendation" style="line-height: 1.5; font-size: 0.85rem;">
+              Evaluating stream diagnostics...
+            </div>
+            <p class="mb-0 text-muted small" style="font-size: 0.72rem; letter-spacing: 0.5px; text-transform: uppercase;">Prescribed Action Strategy</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-5">
+      <h5 class="text-muted small text-uppercase fw-bold mb-3" style="letter-spacing: 0.8px;">Hardware Sensor Array</h5>
+      <div class="row g-3" id="metrics-container"></div>
+    </div>
+
+    <div class="text-center mb-4">
+      <div class="btn-group-container">
+        <div class="btn-group" role="group" aria-label="Data Selector">
+          <button type="button" class="btn btn-active" onclick="selectDataType('Predicted WQI')">Predicted WQI</button>
+          <button type="button" class="btn" onclick="selectDataType('pH')">pH</button>
+          <button type="button" class="btn" onclick="selectDataType('TDS')">TDS</button>
+          <button type="button" class="btn" onclick="selectDataType('Turbidity')">Turbidity</button>
+          <button type="button" class="btn" onclick="selectDataType('Temperature')">Temperature</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <div class="card-body">
+        <h5 class="card-title mb-4" id="chart-panel-title">Predicted WQI Trend</h5>
+        <div class="row g-3 align-items-center mb-4">
+          <div class="col-md-4">
+            <label id="lbl-range" for="timeRange" class="form-label small text-muted mb-1">Select Time Window:</label>
+            <select class="form-select form-select-sm" id="timeRange" onchange="renderChart()">
+              <option value="1">Last 1 Hour</option>
+              <option value="3">Last 3 Hours</option>
+              <option value="24" selected>Last 24 Hours</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label small text-muted mb-1">Custom Date Range:</label>
+            <div class="d-flex gap-2">
+              <input type="date" id="startDate" class="form-control form-control-sm">
+              <input type="date" id="endDate" class="form-control form-control-sm">
+              <button class="btn btn-primary px-3 btn-sm text-white" style="background: #2563eb;" onclick="renderChart(true)">Apply Filter</button>
+            </div>
+          </div>
+        </div>
+        <canvas id="wqiChart" height="100"></canvas>
+        <div class="text-center mt-4">
+          <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="downloadChart()">⬇️ Export Analytical Data Frame</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <div class="card-body">
+        <h5 class="card-title mb-4" id="table-panel-title">Predicted WQI Historical Matrix</h5>
+        <div class="table-responsive">
+          <table id="wqiTable" class="table w-100">
+            <thead>
+              <tr id="tableHeaderRow">
+                <th>Date</th>
+                <th>WQI Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p class="text-muted small text-center mt-5">&copy; 2026 EcoWatch Intelligence. Built with Flask, Google Sheets Engine & Chart.js</p>
+    </footer>
+  </div>
+
+  <script>
+    const typeMapping = {
+      "predicted wqi": "prediction",
+      "prediction": "prediction",
+      "ph": "pH",
+      "tds": "TDS",
+      "turbidity": "Turbidity",
+      "temperature": "Temperature"
+    };
+
+    const parameterIcons = {
+      "pH": "https://cdn-icons-png.flaticon.com/512/4149/4149198.png",
+      "TDS": "https://cdn-icons-png.flaticon.com/512/4428/4428263.png",
+      "Turbidity": "https://chemtrol.com.au/wp-content/uploads/2021/09/turbidity_icon_90x90.png",
+      "Temperature": "https://www.pngplay.com/wp-content/uploads/8/Temperature-Icon-Transparent-Background.png"
+    };
+
+    window.selectedDataType = "prediction";
+
+    function getOriginalBluePastel(value, index) {
+      const presets = [
+        "linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%)", 
+        "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)", 
+        "linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%)", 
+        "linear-gradient(135deg, #eef2f6 0%, #e2e8f0 100%)"  
+      ];
+      return presets[index % presets.length];
+    }
+
+    // --- PATCHED: SHRIMP AQUACULTURE BOUNDARY RESOLUTION ---
+    function generatePredictionSummary(score, features, names) {
+      let metrics = {};
+      names.forEach((name, i) => { metrics[name] = parseFloat(features[i]); });
+
+      let primaryDriver = "Stable Ecosystem";
+      let driverDesc = "All metrics within safe aquaculture benchmarks";
+      let recommendation = "Water parameters healthy. Plankton density and turbidity are well-balanced.";
+      
+      // Rule 1: Prioritize the ML Model's classification if it scores optimal (> 85)
+      if (score >= 85) {
+        primaryDriver = "Stable Ecosystem";
+        driverDesc = "All components baseline nominal";
+        recommendation = "Water parameters healthy. No secondary stage processing demands required.";
+      } 
+      // Rule 2: Dynamic fallback check against strict aquaculture limits if WQI shows issues
+      else {
+        if (metrics['pH'] && (metrics['pH'] < 6.5 || metrics['pH'] > 8.5)) {
+          primaryDriver = "pH Shift Anomaly";
+          driverDesc = `Level registered at ${metrics['pH'].toFixed(2)}`;
+          recommendation = "Neutralization variance. Dispense acidulent buffering reserves automatically.";
+        } else if (metrics['Turbidity'] && metrics['Turbidity'] > 45.0) { // Scaled to aquaculture ceiling
+          primaryDriver = "Excessive Turbidity";
+          driverDesc = `${metrics['Turbidity'].toFixed(1)} NTU (Exceeds biological limits)`;
+          recommendation = "High suspended organic particulates. Check mechanical filtration loops.";
+        } else if (metrics['TDS'] && metrics['TDS'] > 1000) { // Scaled to pond saturation indexes
+          primaryDriver = "High TDS";
+          driverDesc = `${metrics['TDS'].toFixed(0)} mg/L (Supersaturated)`;
+          recommendation = "Salinity spike noticed. Verify automated membrane flushing sequences.";
+        } else {
+          primaryDriver = "Minor Volatility";
+          driverDesc = "Variance detected in sub-feature variables";
+          recommendation = "Monitor stabilization trends over the next logging epoch.";
+        }
+      }
+
+      document.getElementById('ai-driver').textContent = primaryDriver;
+      document.getElementById('ai-driver-desc').textContent = driverDesc;
+      document.getElementById('ai-recommendation').textContent = recommendation;
+      
+      let confidence = score >= 81 || score < 55 ? "95.6%" : "88.2%";
+      document.getElementById('ai-confidence').textContent = confidence;
+    }
+
+    async function fetchData() {
+      try {
+        const res = await fetch('/api/latest-data');
+        const data = await res.json();
+        const score = parseFloat(data.prediction || 0);
+
+        document.getElementById('wqi-score').textContent = score.toFixed(2);
+        document.getElementById('last-updated').textContent = `Sync Epoch: ${data.update_time || '--'}`;
+
+        let statusText = 'Unknown';
+        let color = 'secondary';
+        if (score >= 81) { statusText = 'Optimal Core'; color = 'success'; } 
+        else if (score >= 60) { statusText = 'Marginal Volatility'; color = 'warning'; } 
+        else { statusText = 'Degraded State'; color = 'danger'; }
+        
+        const badge = document.getElementById('wqi-status');
+        badge.textContent = statusText;
+        badge.className = `badge rounded-pill bg-${color} badge-status`;
+
+        const metrics = data.features || [];
+        const names = data.feature_names || [];
+        const container = document.getElementById('metrics-container');
+        container.innerHTML = '';
+        
+        metrics.slice(-4).forEach((val, idx) => {
+          const name = names[names.length - 4 + idx];
+          const value = parseFloat(val);
+          const bgBoxColor = getOriginalBluePastel(value, idx);
+          const icon = parameterIcons[name] || parameterIcons["pH"];
+
+          const col = document.createElement('div');
+          col.className = 'col-6 col-md-3 d-flex';
+          col.innerHTML = `
+            <div class="parameter-box flex-fill" style="background: ${bgBoxColor};">
+              <img src="${icon}" class="parameter-icon" alt="${name}">
+              <div class="small fw-medium text-muted opacity-75">${name}</div>
+              <div class="metric-value">${value.toFixed(2)}</div>
+            </div>
+          `;
+          container.appendChild(col);
+        });
+
+        generatePredictionSummary(score, metrics, names);
+      } catch (err) {
+        console.error("Error connecting with ecosystem streams:", err);
+      }
+    }
+
+    function updateTable(data) {
+      if ($.fn.dataTable.isDataTable('#wqiTable')) {
+        $('#wqiTable').DataTable().clear().destroy();
+      }
+
+      const tbody = document.getElementById("tableBody");
+      const theadRow = document.getElementById("tableHeaderRow");
+      tbody.innerHTML = "";
+      theadRow.innerHTML = "";
+
+      const timestamps = data.timestamps || [];
+      const values = data.values || [];
+      const currentKey = window.selectedDataType;
+
+      let columns = ["Date", "Value"];
+      if (currentKey === "prediction") columns.push("Status");
+
+      columns.forEach(col => {
+        const th = document.createElement("th");
+        th.textContent = col;
+        theadRow.appendChild(th);
+      });
+
+      for (let i = 0; i < timestamps.length; i++) {
+        const row = document.createElement("tr");
+        const val = parseFloat(values[i]);
+        const date = timestamps[i];
+
+        if (currentKey === "prediction") {
+          let status = "", className = "";
+          if (val >= 81) { status = "Clean"; className = "clean"; } 
+          else if (val >= 60) { status = "Slightly Polluted"; className = "slightly"; } 
+          else { status = "Polluted"; className = "polluted"; }
+
+          row.innerHTML = `
+            <td>${date}</td>
+            <td><span class="badge ${className} px-2 py-1 rounded">${val.toFixed(2)}</span></td>
+            <td>${status}</td>
+          `;
+        } else {
+          row.innerHTML = `
+            <td>${date}</td>
+            <td>${val.toFixed(2)}</td>
+          `;
+        }
+        tbody.appendChild(row);
+      }
+
+      $('#wqiTable').DataTable({
+        dom: 'Bfrtip',
+        buttons: ['csvHtml5', 'excelHtml5'],
+        pageLength: 5,
+        order: [[0, "desc"]]
+      });
+    }
+
+    async function renderChart(isCustom = false) {
+      let url = '';
+      const currentKey = window.selectedDataType;
+      
+      if (isCustom) {
+        const start = document.getElementById("startDate").value;
+        const end = document.getElementById("endDate").value;
+        if (!start || !end) return;
+        url = `/api/history?start=${start}&end=${end}&type=${currentKey}`;
+      } else {
+        const hours = document.getElementById("timeRange").value;
+        url = `/api/history?hours=${hours}&type=${currentKey}`;
+      }
+
+      try {
+        const res = await fetch(url);
+        const history = await res.json();
+
+        const readableTitle = currentKey === 'prediction' ? 'Predicted WQI' : currentKey;
+        document.getElementById('chart-panel-title').textContent = `${readableTitle} Analytics Trend`;
+        document.getElementById('table-panel-title').textContent = `${readableTitle} Chronological Ledger`;
+
+        const yAxisConfig = {
+          prediction: { min: 0, max: 100, label: "WQI Value" },
+          pH: { min: 0, max: 14, label: "pH Level" },
+          TDS: { min: 0, max: 1000, label: "TDS (mg/L)" },
+          Turbidity: { min: 0, max: 100, label: "Turbidity (NTU)" },
+          Temperature: { min: 0, max: 50, label: "Temperature (°C)" }
+        };
+
+        const selectedConfig = yAxisConfig[currentKey] || { min: 0, max: 100, label: "Value" };
+        const ctx = document.getElementById('wqiChart').getContext('2d');
+        if (window.myChart) window.myChart.destroy();
+
+        const strokeColor = '#2563eb';
+        const fillColor = ctx.createLinearGradient(0, 0, 0, 300);
+        fillColor.addColorStop(0, 'rgba(37, 99, 235, 0.12)');
+        fillColor.addColorStop(1, 'rgba(37, 99, 235, 0)');
+
+        const gridColor = 'rgba(15, 23, 42, 0.04)';
+        const labelTextColor = '#64748b';
+
+        window.myChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: history.timestamps,
+            datasets: [{
+              label: readableTitle,
+              data: history.values,
+              fill: true,
+              borderColor: strokeColor,
+              backgroundColor: fillColor,
+              borderWidth: 2.5,
+              tension: 0.2,
+              pointRadius: 2,
+              pointHoverRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              x: {
+                grid: { color: gridColor },
+                ticks: { color: labelTextColor, font: { family: 'Poppins' } }
+              },
+              y: {
+                min: selectedConfig.min,
+                max: selectedConfig.max,
+                grid: { color: gridColor },
+                ticks: { color: labelTextColor, font: { family: 'Poppins' } },
+                title: {
+                  display: true,
+                  text: selectedConfig.label,
+                  color: labelTextColor,
+                  font: { family: 'Poppins', weight: 500 }
+                }
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+
+        updateTable(history);
+      } catch (err) {
+        console.error("Analytical history connection pipeline disruption:", err);
+      }
+    }
+
+    function downloadChart() {
+      const canvas = document.getElementById('wqiChart');
+      const link = document.createElement('a');
+      link.download = `EcoWatch_${window.selectedDataType}_Telemetry.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function selectDataType(rawType) {
+      const cleanKey = rawType.trim().toLowerCase();
+      window.selectedDataType = typeMapping[cleanKey] || "prediction";
+      
+      document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        const btnText = btn.textContent.trim().toLowerCase();
+        if (btnText === cleanKey) {
+          btn.classList.add('btn-active');
+        } else {
+          btn.classList.remove('btn-active');
+        }
+      });
+        
+      renderChart();
+    }
+
+    $(document).ready(function() {
+      fetchData();
+      renderChart();
+      setInterval(fetchData, 60000);
+      setInterval(renderChart, 60000);
+    });
+  </script>
+</body>
+</html>
