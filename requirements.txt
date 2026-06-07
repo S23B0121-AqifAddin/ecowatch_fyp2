@@ -2,9 +2,9 @@ Flask
 gunicorn
 gspread
 google-auth
+oauth2client
 pandas
 openpyxl
-schedule
-oauth2client
-joblib
 requests
+joblib
+schedule
